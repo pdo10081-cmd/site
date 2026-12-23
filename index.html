@@ -97,10 +97,36 @@
         <section class="products-content">
             <h2>Популярні товари</h2>
 
-            <div class="search-bar">
-                <input type="search" id="searchInput" placeholder="Почніть вводити назву товару...">
-                <span id="searchResultCount"></span>
-            </div>
+            <!-- Панель керування каталогом (замінює .search-bar з ЛР №15) -->
+            <section class="catalog-toolbar" aria-label="Фільтри каталогу">
+                <input
+                    type="search"
+                    id="searchInput"
+                    class="toolbar-control"
+                    placeholder="Пошук за назвою товару..."
+                    maxlength="50"
+                    autocomplete="off"
+                >
+
+                <select id="categorySelect" class="toolbar-control" aria-label="Категорія">
+                    <option value="all">Усі категорії</option>
+                    <!-- Решта категорій додається динамічно з JavaScript -->
+                </select>
+
+                <select id="sortSelect" class="toolbar-control" aria-label="Сортування">
+                    <option value="default">За замовчуванням</option>
+                    <option value="price_asc">Ціна: від дешевих до дорогих</option>
+                    <option value="price_desc">Ціна: від дорогих до дешевих</option>
+                    <option value="title_asc">Назва: А → Я</option>
+                    <option value="rating_desc">Рейтинг: найкращі спочатку</option>
+                </select>
+
+                <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Скинути</button>
+                <button type="button" id="shareLinkBtn" class="btn btn-secondary">🔗 Поділитися</button>
+            </section>
+
+            <!-- Інформаційний рядок: "Показано 1–6 з 20 товарів" -->
+            <p id="catalogInfo" class="catalog-info" aria-live="polite"></p>
 
             <div class="loader-container" id="loader">
                 <div class="spinner"></div>
@@ -108,6 +134,9 @@
             </div>
 
             <div class="products-grid" id="products-container"></div>
+
+            <!-- Контейнер посторінкової навігації -->
+            <nav id="pagination" class="pagination" aria-label="Сторінки каталогу"></nav>
 
             <div class="favorites-zone" id="favoritesZone">
                 <p>Перетягніть сюди товари в Улюблене</p>
@@ -177,19 +206,19 @@
                     <div class="form-row" style="margin-bottom: 12px;">
                         <label for="clientName" style="display: block; margin-bottom: 4px;">ПІБ покупця:</label>
                         <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" required style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <span class="input-error" id="nameError" style="color: red; font-size: 13px;"></span>
+                        <span class="input-error" id="nameError" style="font-size: 13px;"></span>
                     </div>
 
                     <div class="form-row" style="margin-bottom: 12px;">
                         <label for="clientPhone" style="display: block; margin-bottom: 4px;">Номер телефону (+380...):</label>
                         <input type="tel" id="clientPhone" name="clientPhone" placeholder="+38 (097) 123-45-67" required style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <span class="input-error" id="phoneError" style="color: red; font-size: 13px;"></span>
+                        <span class="input-error" id="phoneError" style="font-size: 13px;"></span>
                     </div>
 
                     <div class="form-row" style="margin-bottom: 12px;">
                         <label for="clientEmail" style="display: block; margin-bottom: 4px;">Електронна пошта:</label>
                         <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" required style="width: 100%; padding: 8px; box-sizing: border-box;">
-                        <span class="input-error" id="emailError" style="color: red; font-size: 13px;"></span>
+                        <span class="input-error" id="emailError" style="font-size: 13px;"></span>
                     </div>
 
                     <div class="form-row" style="margin-bottom: 16px;">
