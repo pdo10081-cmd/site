@@ -14,7 +14,6 @@ const REGEX_ORDER = {
 
 // ===================== ЛР №17: стан каталогу =====================
 
-// Значення за замовчуванням. Object.freeze() захищає їх від мутації
 const CATALOG_DEFAULTS = Object.freeze({
   q: "",
   category: "all",
@@ -22,13 +21,11 @@ const CATALOG_DEFAULTS = Object.freeze({
   page: 1,
 });
 
-// Білий список допустимих значень сортування
 const ALLOWED_SORTS = ["default", "price_asc", "price_desc", "title_asc", "rating_desc"];
 
 const PRODUCTS_PER_PAGE = 6;
 const MAX_QUERY_LENGTH = 50;
 
-// Єдиний об'єкт стану каталогу (let, бо скидання присвоює новий об'єкт)
 let catalogState = { ...CATALOG_DEFAULTS };
 
 // ---------- Елементи сторінки ----------
@@ -46,7 +43,6 @@ const orderForm = document.getElementById("checkoutOrderForm");
 const orderPromoInput = document.getElementById("orderPromo");
 const themeToggleBtn = document.getElementById("themeToggleBtn");
 
-// Елементи панелі керування каталогом (ЛР №17)
 const searchInput = document.getElementById("searchInput");
 const categorySelect = document.getElementById("categorySelect");
 const sortSelect = document.getElementById("sortSelect");
@@ -55,15 +51,21 @@ const shareLinkBtn = document.getElementById("shareLinkBtn");
 const paginationContainer = document.getElementById("pagination");
 const catalogInfo = document.getElementById("catalogInfo");
 
+// ЛР №18: панель попереднього перегляду DTO
+const dtoPreviewOutput = document.getElementById("dtoPreviewOutput");
+
 // ---------- Стан ----------
 
 let globalStoreProducts = [];
 let cart = loadCartFromStorage();
 let favoriteProductIds = loadFavoritesFromStorage();
 
+// ===================== ЛР №18: сервіс замовлення =====================
+
+const orderService = new OrderProcessingService();
+
 // ---------- Безпека ----------
 
-// Екранує символи, щоб дані з API та URL не могли виконати HTML/JS (XSS)
 function escapeHtml(value) {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -125,7 +127,6 @@ async function fetchProducts() {
 
 // ===================== ЛР №17: читання та валідація URL =====================
 
-// Читає стан каталогу з адресного рядка і валідує кожен параметр
 function readStateFromURL() {
   const params = new URLSearchParams(window.location.search);
 
@@ -146,7 +147,6 @@ function getAvailableCategories(products) {
   return [...new Set(products.map((product) => product.category))];
 }
 
-// Перевіряє, чи існує категорія з URL у реальному каталозі
 function validateCategory(category) {
   const categories = getAvailableCategories(globalStoreProducts);
   return categories.includes(category) ? category : CATALOG_DEFAULTS.category;
@@ -167,7 +167,6 @@ function buildCatalogURL(state) {
   return url;
 }
 
-// mode: 'push' — новий запис в історії, 'replace' — заміна поточного запису
 function syncURL(mode = "push") {
   const newURL = buildCatalogURL(catalogState);
 
@@ -184,7 +183,6 @@ function syncURL(mode = "push") {
 
 // ===================== ЛР №17: конвеєр обробки товарів =====================
 
-// Етап 1. Фільтрація за запитом та категорією
 function filterProducts(products, { q, category }) {
   const normalizedQuery = q.toLowerCase();
 
@@ -195,7 +193,6 @@ function filterProducts(products, { q, category }) {
   });
 }
 
-// Етап 2. Сортування (працюємо з копією, бо sort() мутує масив)
 function sortProducts(products, sort) {
   const sorted = [...products];
 
@@ -213,7 +210,6 @@ function sortProducts(products, sort) {
   }
 }
 
-// Етап 3. Пагінація через slice()
 function paginateProducts(products, page, perPage) {
   const totalItems = products.length;
   const totalPages = Math.max(1, Math.ceil(totalItems / perPage));
@@ -258,7 +254,6 @@ function renderCatalogInfo(totalItems, startIndex, shownCount) {
   if (!catalogInfo) return;
 
   if (totalItems === 0) {
-    // textContent, а не innerHTML: запит із URL не виконується як HTML
     catalogInfo.textContent = catalogState.q
       ? `За запитом «${catalogState.q}» нічого не знайдено`
       : "У цій категорії поки немає товарів";
@@ -299,14 +294,12 @@ function renderPagination(currentPage, totalPages) {
   `;
 }
 
-// Головна функція: стан → конвеєр → DOM → URL
 function updateCatalog(historyMode = null) {
   const filtered = filterProducts(globalStoreProducts, catalogState);
   const sorted = sortProducts(filtered, catalogState.sort);
   const { items, totalItems, totalPages, currentPage, startIndex } =
     paginateProducts(sorted, catalogState.page, PRODUCTS_PER_PAGE);
 
-  // Неіснуюча сторінка з URL (наприклад, ?page=99) виправляється
   if (currentPage !== catalogState.page) {
     catalogState.page = currentPage;
     historyMode = historyMode || "replace";
@@ -321,7 +314,6 @@ function updateCatalog(historyMode = null) {
   }
 }
 
-// Заповнює список категорій на основі реальних даних
 function populateCategorySelect(products) {
   if (!categorySelect) return;
 
@@ -337,7 +329,6 @@ function populateCategorySelect(products) {
   });
 }
 
-// Переносить значення стану в елементи керування
 function applyStateToControls() {
   if (searchInput) searchInput.value = catalogState.q;
   if (categorySelect) categorySelect.value = catalogState.category;
@@ -346,7 +337,6 @@ function applyStateToControls() {
 
 // ===================== ЛР №17: обробка подій каталогу =====================
 
-// Універсальний debounce на основі setTimeout/clearTimeout (ЛР №11)
 function debounce(callback, delay = 300) {
   let timerId = null;
   return (...args) => {
@@ -355,7 +345,6 @@ function debounce(callback, delay = 300) {
   };
 }
 
-// Живий пошук: replaceState, щоб не засмічувати історію
 if (searchInput) {
   const handleSearch = debounce((value) => {
     catalogState.q = value.trim().slice(0, MAX_QUERY_LENGTH);
@@ -366,28 +355,24 @@ if (searchInput) {
   searchInput.addEventListener("input", (event) => handleSearch(event.target.value));
 }
 
-// Категорія: pushState
 categorySelect?.addEventListener("change", (event) => {
   catalogState.category = event.target.value;
   catalogState.page = 1;
   updateCatalog("push");
 });
 
-// Сортування: pushState
 sortSelect?.addEventListener("change", (event) => {
   catalogState.sort = event.target.value;
   catalogState.page = 1;
   updateCatalog("push");
 });
 
-// Скидання фільтрів до значень за замовчуванням
 resetFiltersBtn?.addEventListener("click", () => {
   catalogState = { ...CATALOG_DEFAULTS };
   applyStateToControls();
   updateCatalog("push");
 });
 
-// Пагінація через делегування на контейнер
 paginationContainer?.addEventListener("click", (event) => {
   const button = event.target.closest(".page-btn");
   if (!button || button.disabled) return;
@@ -401,7 +386,6 @@ paginationContainer?.addEventListener("click", (event) => {
   document.querySelector(".catalog-toolbar")?.scrollIntoView({ behavior: "smooth" });
 });
 
-// Кнопки «Назад / Вперед» браузера: лише читаємо URL, без pushState
 window.addEventListener("popstate", () => {
   catalogState = readStateFromURL();
   catalogState.category = validateCategory(catalogState.category);
@@ -410,7 +394,6 @@ window.addEventListener("popstate", () => {
   updateCatalog();
 });
 
-// Поділитися посиланням через Clipboard API
 shareLinkBtn?.addEventListener("click", async () => {
   const originalText = shareLinkBtn.textContent;
 
@@ -427,21 +410,30 @@ shareLinkBtn?.addEventListener("click", async () => {
   }, 2000);
 });
 
+// ===================== ЛР №18: імутабельне оновлення кошика =====================
+
+// Залишає лише поля, потрібні кошику: відкидає опис і рейтинг через Rest
+function toCartItemSnapshot(product) {
+  const { description, rating, ...cleanFields } = product;
+  return { ...cleanFields, quantity: 1 };
+}
+
+// Змінює кількість без мутації об'єктів у масиві; товари з quantity <= 0 відсіюються
+function updateCartQuantityImmutable(currentCart, productId, delta) {
+  return currentCart
+    .map((item) => (item.id !== productId ? item : { ...item, quantity: item.quantity + delta }))
+    .filter((item) => item.quantity > 0);
+}
+
 // ---------- Кошик ----------
 
 function addToCart(product) {
   const existingItem = cart.find((item) => item.id === product.id);
 
   if (existingItem) {
-    existingItem.quantity += 1;
+    cart = updateCartQuantityImmutable(cart, product.id, 1);
   } else {
-    cart.push({
-      id: product.id,
-      title: product.title,
-      price: product.price,
-      image: product.image,
-      quantity: 1,
-    });
+    cart = [...cart, toCartItemSnapshot(product)];
   }
 
   updateUI();
@@ -476,7 +468,6 @@ function renderCartCounter() {
   }
 }
 
-// Оновлює бейдж і зберігає кошик після будь-якої зміни
 function updateUI() {
   renderCartCounter();
   saveCartToStorage();
@@ -511,19 +502,14 @@ function renderCartItems() {
 
 cartItemsContainer.addEventListener("click", (event) => {
   const id = Number(event.target.dataset.id);
-  const item = cart.find((p) => p.id === id);
-
-  if (!item) return;
+  if (!cart.some((item) => item.id === id)) return;
 
   if (event.target.classList.contains("btn-plus")) {
-    item.quantity += 1;
+    cart = updateCartQuantityImmutable(cart, id, 1);
   }
 
   if (event.target.classList.contains("btn-minus")) {
-    item.quantity -= 1;
-    if (item.quantity <= 0) {
-      cart = cart.filter((p) => p.id !== id);
-    }
+    cart = updateCartQuantityImmutable(cart, id, -1);
   }
 
   updateUI();
@@ -583,7 +569,7 @@ favoritesZone.addEventListener("drop", (event) => {
   const productId = Number(event.dataTransfer.getData("text/plain"));
   if (!productId || favoriteProductIds.includes(productId)) return;
 
-  favoriteProductIds.push(productId);
+  favoriteProductIds = [...favoriteProductIds, productId];
   saveFavoritesToStorage();
   renderFavoritesZone();
 });
@@ -611,14 +597,14 @@ function renderFavoritesZone() {
     <h4>Обрані товари (${favoriteItems.length}):</h4>
     <div class="fav-chips">
       ${favoriteItems
-      .map(
-        (item) => `
+        .map(
+          (item) => `
         <span class="fav-chip">
           ${escapeHtml(item.title)}
           <button class="btn-remove-fav" data-id="${item.id}">×</button>
         </span>`,
-      )
-      .join("")}
+        )
+        .join("")}
     </div>
   `;
 }
@@ -677,7 +663,7 @@ function restoreOrderFormDraft() {
 
 orderForm?.addEventListener("input", saveOrderFormDraft);
 
-// ---------- Оформлення замовлення у модальному вікні ----------
+// ---------- Валідація та оформлення (ЛР №15 + ЛР №18) ----------
 
 function cleanPhone(value) {
   return value.replace(/[\s()\-]/g, "");
@@ -716,55 +702,75 @@ function validateCheckoutForm(name, phone, email) {
   return isValid;
 }
 
-function completeCheckoutProcess(name, phone, email, promo) {
-  if (cart.length === 0) {
-    alert("Ваш кошик порожній! Спочатку додайте товари до кошика.");
-    return;
-  }
-
-  const subtotal = calculateTotal();
-  const discountPercent = PROMO_CODES[promo] ?? 0;
-  const discountAmount = Math.round(subtotal * (discountPercent / 100));
-  const finalAmount = Math.max(0, subtotal - discountAmount);
-
-  const orderData = {
-    customer: { name, phone, email },
-    items: cart.map((item) => ({
-      id: item.id,
-      title: item.title,
-      quantity: item.quantity,
-      price: item.price,
-      cost: Number((item.price * item.quantity).toFixed(2)),
-    })),
-    promoCode: promo || null,
-    discountAmount,
-    totalToPay: Number(finalAmount.toFixed(2)),
-    createdAt: new Date().toISOString(),
+// Збирає поля форми у формат, який очікує buildOrderDTO (snake_case)
+function collectFormData() {
+  return {
+    client_name: document.getElementById("clientName").value,
+    client_phone: document.getElementById("clientPhone").value,
+    client_email: document.getElementById("clientEmail").value,
+    promo_code: orderPromoInput.value,
+    delivery_city: document.getElementById("deliveryCity")?.value ?? "",
+    delivery_branch: document.getElementById("deliveryBranch")?.value ?? "",
+    payment_type: document.getElementById("paymentType")?.value ?? "card_online",
+    order_comment: document.getElementById("orderComment")?.value ?? "",
   };
-
-  console.log("Замовлення сформовано (JSON Payload):", JSON.stringify(orderData, null, 2));
-  alert(`Дякуємо, ${name}! Замовлення на суму ${finalAmount.toFixed(2)} $ успішно прийнято.`);
-
-  cart = [];
-  updateUI();
-  renderCartItems();
-  orderForm.reset();
-  sessionStorage.removeItem(DRAFT_ORDER_KEY);
-  closeCartModal();
 }
 
 orderForm?.addEventListener("submit", (event) => {
   event.preventDefault();
 
-  const data = new FormData(orderForm);
-  const name = cleanText(data.get("clientName") || "");
-  const phone = cleanPhone(data.get("clientPhone") || "");
-  const email = (data.get("clientEmail") || "").trim().toLowerCase();
-  const promo = (data.get("orderPromo") || "").trim().toUpperCase();
+  if (cart.length === 0) {
+    alert("Ваш кошик порожній! Спочатку додайте товари до кошика.");
+    return;
+  }
+
+  const formData = collectFormData();
+
+  // Клієнтська валідація регулярними виразами (ЛР №15)
+  const name = cleanText(formData.client_name);
+  const phone = cleanPhone(formData.client_phone);
+  const email = formData.client_email.trim().toLowerCase();
 
   if (!validateCheckoutForm(name, phone, email)) return;
 
-  completeCheckoutProcess(name, phone, email, promo);
+  try {
+    // Формуємо захищений DTO; кошик не змінюється (structuredClone всередині сервісу)
+    const orderDTO = orderService.buildOrderDTO(formData, cart);
+    const requestConfig = orderService.prepareRequestPayload(orderDTO);
+
+    console.log("ЛР №18 — Заморожений DTO:", orderDTO);
+    console.log("ЛР №18 — Payload для fetch():", requestConfig);
+
+    if (dtoPreviewOutput) {
+      dtoPreviewOutput.textContent = JSON.stringify(orderDTO, null, 2);
+    }
+
+    // Симуляція відповіді сервера до ЛР №23–24
+    const mockServerResponse = {
+      success: true,
+      status: 201,
+      data: { order_id: `ORD-${Date.now()}` },
+    };
+
+    const result = orderService.parseServerResponse(mockServerResponse);
+
+    if (result.success) {
+      const totalToPay = calculateTotalWithPromo().toFixed(2);
+      alert(`${result.confirmationMessage} Сума до сплати: ${totalToPay} $.`);
+
+      cart = [];
+      updateUI();
+      renderCartItems();
+      orderForm.reset();
+      sessionStorage.removeItem(DRAFT_ORDER_KEY);
+      closeCartModal();
+    } else {
+      alert(result.error);
+    }
+  } catch (error) {
+    console.error("Помилка підготовки замовлення:", error.message);
+    alert(error.message);
+  }
 });
 
 // ---------- Синхронізація між вкладками ----------
@@ -796,17 +802,12 @@ async function initShop() {
     globalStoreProducts = await fetchProducts();
     loader.classList.add("hidden");
 
-    // 1. Список категорій з реальних даних
     populateCategorySelect(globalStoreProducts);
 
-    // 2. Стан з URL із валідацією
     catalogState = readStateFromURL();
     catalogState.category = validateCategory(catalogState.category);
 
-    // 3. Перенесення стану в поля
     applyStateToControls();
-
-    // 4. Рендер; 'replace' виправляє некоректні параметри в адресі
     updateCatalog("replace");
   } catch (error) {
     loader.classList.add("hidden");
