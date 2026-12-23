@@ -398,3 +398,103 @@ fieldset {
   color: #666;
   font-size: 14px;
 }
+
+/* Базова світла тема за замовчуванням */
+:root {
+  --bg-primary: #f8f9fa;
+  --bg-card: #ffffff;
+  --text-main: #212529;
+  --text-muted: #6c757d;
+  --border-color: #dee2e6;
+  --accent-color: #1c81ec;
+  --modal-bg: rgba(0, 0, 0, 0.6);
+}
+
+/* Перевизначення змінних для темної теми */
+html.dark-theme {
+  --bg-primary: #201e1e;
+  --bg-card: #272727;
+  --text-main: #f1f3f5;
+  --text-muted: #adb5bd;
+  --border-color: #343a40;
+  --accent-color: #33a0fa;
+  --modal-bg: rgba(14, 13, 13, 0.85);
+}
+
+/* Застосування змінних до базових елементів магазину */
+
+html.dark-theme {
+  --bg-color: #201f1f;
+  --text-dark: #a8a8a8;
+  --text-light: #5ea1e9;
+}
+
+html.dark-theme .header {
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-color);
+}
+
+html.dark-theme .sidebar {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+}
+
+html.dark-theme .favorites-zone {
+  background-color: var(--bg-card);
+  color: var(--text-main);
+}
+
+html.dark-theme .fav-item {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+}
+
+html.dark-theme .logo {
+  color: var(--text-main);
+}
+
+html.dark-theme .header,
+html.dark-theme .sidebar,
+html.dark-theme .modal-window,
+html.dark-theme .favorites-zone,
+html.dark-theme .product-card,
+html.dark-theme .checkout-form {
+  background-color: #1e1e1e !important;
+  color: #f1f3f5 !important;
+}
+
+html.dark-theme .modal-window * {
+  color: #f1f3f5 !important;
+}
+
+html.dark-theme input,
+html.dark-theme textarea,
+html.dark-theme select {
+  background-color: #121212 !important;
+  color: #f1f3f5 !important;
+  border: 1px solid #343a40 !important;
+}
+
+html.dark-theme input::placeholder {
+  color: #adb5bd !important;
+}
+
+html.dark-theme .modal-window .btn-primary,
+html.dark-theme #btnPlaceOrder {
+  color: #ffffff !important;
+}
+
+html.dark-theme .main-nav a,
+html.dark-theme .nav-list a {
+  color: #6c93ff;
+}
+
+html.dark-theme .main-nav a:hover,
+html.dark-theme .nav-list a:hover {
+  color: #f6f6fc;
+  text-decoration: underline;
+}
+
+html.dark-theme .input-error {
+  color: #f87171 !important;
+}
