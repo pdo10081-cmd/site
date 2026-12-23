@@ -33,7 +33,6 @@
         </nav>
 
         <button class="btn btn-cart">
-
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" width="24"
                 height="24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round"
@@ -43,7 +42,6 @@
             Кошик
             <span class="cart-counter">0</span>
         </button>
-
     </header>
 
     <section class="hero">
@@ -81,6 +79,11 @@
         <section class="products-content">
             <h2>Популярні товари</h2>
 
+            <div class="search-bar">
+                <input type="search" id="searchInput" placeholder="Почніть вводити назву товару...">
+                <span id="searchResultCount"></span>
+            </div>
+
             <div class="loader-container" id="loader">
                 <div class="spinner"></div>
                 <p>Завантаження товарів...</p>
@@ -98,12 +101,10 @@
     <footer class="footer">
         <div class="footer-info">
             <p>Контактна інформація: info@techshop.ua</p>
-            <p> &copy; 2025-TechShop </p>
+            <p>&copy; 2025-TechShop</p>
         </div>
 
         <div class="footer-social">
-
-
             <ul class="social-links">
                 <li>
                     <a href="#"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 256 256">
@@ -119,7 +120,6 @@
                             <path
                                 d="M164.44,121.34l-48-32A8,8,0,0,0,104,96v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,145.05V111l25.58,17ZM234.33,69.52a24,24,0,0,0-14.49-16.4C185.56,39.88,131,40,128,40s-57.56-.12-91.84,13.12a24,24,0,0,0-14.49,16.4C19.08,79.5,16,97.74,16,128s3.08,48.5,5.67,58.48a24,24,0,0,0,14.49,16.41C69,215.56,120.4,216,127.34,216h1.32c6.94,0,58.37-.44,91.18-13.11a24,24,0,0,0,14.49-16.41c2.59-10,5.67-28.22,5.67-58.48S236.92,79.5,234.33,69.52Zm-15.49,113a8,8,0,0,1-4.77,5.49c-31.65,12.22-85.48,12-86,12H128c-.54,0-54.33.2-86-12a8,8,0,0,1-4.77-5.49C34.8,173.39,32,156.57,32,128s2.8-45.39,5.16-54.47A8,8,0,0,1,41.93,68c30.52-11.79,81.66-12,85.85-12h.27c.54,0,54.38-.18,86,12a8,8,0,0,1,4.77,5.49C221.2,82.61,224,99.43,224,128S221.2,173.39,218.84,182.47Z" />
                         </svg>
-
                         YouTube
                     </a>
                 </li>
@@ -129,14 +129,14 @@
                             <path
                                 d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160ZM176,24H80A56.06,56.06,0,0,0,24,80v96a56.06,56.06,0,0,0,56,56h96a56.06,56.06,0,0,0,56-56V80A56.06,56.06,0,0,0,176,24Zm40,152a40,40,0,0,1-40,40H80a40,40,0,0,1-40-40V80A40,40,0,0,1,80,40h96a40,40,0,0,1,40,40ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z" />
                         </svg>
-
                         Instagram
                     </a>
                 </li>
             </ul>
         </div>
     </footer>
-    <script src="./assets/js/main.js" type="module"></script>
+
+    <script src="assets/scripts/main.js" type="module"></script>
 
     <div class="modal-overlay hidden" id="cartOverlay">
         <!-- Саме біле вікно кошика по центру -->
@@ -153,8 +153,36 @@
 
             <div class="modal-footer">
                 <h3>Разом: <span id="cartTotalSum">0</span> $</h3>
-                <!-- Посилання на нашу форму оформлення з ПР №6 -->
-                <a href="checkout.html" class="btn btn-primary" id="checkoutBtn">Оформити замовлення</a>
+
+                <!-- Форма оформлення замовлення безпосередньо всередині модального вікна кошика -->
+                <form id="checkoutOrderForm" novalidate style="margin-top: 15px; text-align: left;">
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <label for="clientName" style="display: block; margin-bottom: 4px;">ПІБ покупця:</label>
+                        <input type="text" id="clientName" name="clientName" placeholder="Коваленко Олександр Сергійович" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                        <span class="input-error" id="nameError" style="color: red; font-size: 13px;"></span>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <label for="clientPhone" style="display: block; margin-bottom: 4px;">Номер телефону (+380...):</label>
+                        <input type="tel" id="clientPhone" name="clientPhone" placeholder="+38 (097) 123-45-67" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                        <span class="input-error" id="phoneError" style="color: red; font-size: 13px;"></span>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 12px;">
+                        <label for="clientEmail" style="display: block; margin-bottom: 4px;">Електронна пошта:</label>
+                        <input type="email" id="clientEmail" name="clientEmail" placeholder="olexandr@example.com" required style="width: 100%; padding: 8px; box-sizing: border-box;">
+                        <span class="input-error" id="emailError" style="color: red; font-size: 13px;"></span>
+                    </div>
+
+                    <div class="form-row" style="margin-bottom: 16px;">
+                        <label for="orderPromo" style="display: block; margin-bottom: 4px;">Промокод (якщо є):</label>
+                        <input type="text" id="orderPromo" name="orderPromo" placeholder="Введіть SALE10 для знижки 10%" style="width: 100%; padding: 8px; box-sizing: border-box;">
+                    </div>
+
+                    <button type="submit" id="btnPlaceOrder" style="width: 100%; padding: 10px 20px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px;">
+                        Підтвердити замовлення
+                    </button>
+                </form>
             </div>
         </div>
     </div>
